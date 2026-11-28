@@ -9,4 +9,4 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prepare.ps1
 .\关闭作品.cmd
 ```
 
-当前交接包含7城真实报告及明确标注的样例，34城全部真实数据尚未完成。首次准备只安装依赖和构建前端，不启动天气下载。原开发/验收记录保留为历史记录，相关截图和原始缓存留在原机。
+当前版本包含 34 城真实报告和独立演示样例。首次准备会安装依赖并构建前端。完整原始缓存和单文件离线版见[34 城完整版](https://github.com/Jc-augenstern/24_Solar_Terms/releases/tag/era5-34-cities-v1)。

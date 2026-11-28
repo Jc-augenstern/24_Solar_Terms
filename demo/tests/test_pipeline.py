@@ -246,3 +246,21 @@ def test_raw_boolean_is_rejected_instead_of_becoming_zero():
                "daily": {"time": ["2000-01-01"], "temperature_2m_mean": [False], "temperature_2m_max": [2], "temperature_2m_min": [-2], "precipitation_sum": [0]}}
     with pytest.raises(ValueError, match="非法数值"):
         validate_chunk(payload, "2000-01-01", "2000-01-01")
+
+
+def test_cli_requires_explicit_task_before_any_state_initialization(tmp_path):
+    from scripts.build_cities import main
+    directory = tmp_path / "uninitialized"
+    with pytest.raises(SystemExit) as exc:
+        main(["--data-dir", str(directory)])
+    assert exc.value.code == 2
+    assert not directory.exists()
+
+
+def test_budget_records_configured_limits_for_read_only_observation(tmp_path):
+    from scripts.data_status import data_status
+    Budget(tmp_path, minute=123, hour=234, day=345, month=456)
+    observed = data_status(tmp_path)["budget"]
+    assert observed["status"] == "ready"
+    assert observed["limits_source"] == "recorded_limits"
+    assert [observed["windows"][key]["limit"] for key in ("minute", "hour", "day", "month")] == [123, 234, 345, 456]

@@ -5,20 +5,50 @@ import math
 import os
 import secrets
 import sqlite3
+import time
+from dataclasses import dataclass
 from pathlib import Path
+from threading import Lock
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from scripts.city_registry import get_cities, get_city
+from scripts.data_status import data_status
 from scripts.report_validation import validate_report
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = {city["id"]: city["name"] for city in get_cities()}
 Identifier = Annotated[str, Field(min_length=8, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")]
+
+
+@dataclass(frozen=True)
+class CachedReport:
+    signature: tuple
+    data: dict
+    body: bytes
+
+
+def file_signature(path: Path) -> tuple:
+    stat = path.stat()
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+def enable_wal(conn):
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as exc:
+            # Another application instance may be initializing the same database.
+            code = getattr(exc, "sqlite_errorcode", 0) & 0xFF
+            if code not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED) or time.monotonic() >= deadline:
+                raise
+            time.sleep(0.025)
 
 
 class Tribute(BaseModel):
@@ -60,6 +90,10 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
     app.state.shutdown_token = None
     app.state.shutdown_callback = None
     app.state.instance_id = secrets.token_hex(16)
+    report_cache: dict[str, CachedReport] = {}
+    report_locks = {city_id: Lock() for city_id in (*CITIES, "demo")}
+    db_init_lock = Lock()
+    initialized_db = None
 
     @app.middleware("http")
     async def local_headers(request: Request, call_next):
@@ -86,62 +120,99 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
         manifest = data_dir / "report_manifest.json"
         if manifest.exists():
             try:
-                return city_id in read_json(manifest).get("installed", [])
-            except (ValueError, OSError, AttributeError):
+                installed = read_json(manifest)["installed"]
+                if not isinstance(installed, list) or any(not isinstance(item, str) for item in installed):
+                    raise ValueError("invalid installed list")
+                return city_id in installed
+            except (ValueError, OSError, AttributeError, TypeError, KeyError):
                 return True  # A damaged manifest must not silently mean never installed.
         return False
 
-    def task_state(city_id: str) -> dict:
+    def task_states() -> dict:
         path = data_dir / "batch_tasks.json"
-        if path.is_file():
-            try:
-                return read_json(path).get("cities", {}).get(city_id, {})
-            except (OSError, ValueError, AttributeError, TypeError):
-                return {"status": "failed", "last_error": "批量任务记录无法读取，请运行检查城市数据。"}
-        return {}
+        invalid = {"status": "failed", "last_error": "批量任务记录格式错误，请核对本地任务文件。"}
+        try:
+            cities = read_json(path)["cities"]
+            if not isinstance(cities, dict):
+                raise ValueError("invalid cities map")
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError, KeyError, TypeError):
+            return dict.fromkeys(CITIES, invalid)
+        def valid(task):
+            return (isinstance(task, dict) and isinstance(task.get("status", "pending"), str)
+                    and all(task.get(field) is None or isinstance(task[field], str) for field in ("last_error", "reason"))
+                    and (task.get("last_success") is None or isinstance(task["last_success"], dict)))
 
-    def preparation_status(city_id: str) -> tuple[str, str]:
-        task = task_state(city_id)
+        return {city_id: task if valid(task) else invalid for city_id, task in cities.items()}
+
+    def preparation_status(city_id: str, task: dict) -> tuple[str, str]:
         state = task.get("status", "pending")
         detail = str(task.get("last_error") or task.get("reason") or "")[:2000]
         if state in ("blocked", "quota_blocked", "acquisition_blocked", "failed", "download_failed"):
-            return "acquisition_blocked", f"{CITIES[city_id]}数据获取受阻。{detail} 可运行“继续未完成城市”；这不是节气评级中的资料不足。"
+            return "acquisition_blocked", f"{CITIES[city_id]}数据获取受阻。{detail} 由下载负责人查看数据任务状态并安排续跑。"
         if state in ("running", "fetching", "downloading", "validating", "computing", "publishing", "preparing"):
             return "preparing", f"{CITIES[city_id]}数据准备中。{detail} 校验发布完成后提供真实报告。"
         if state in ("invalid_report", "validation_failed"):
-            return "invalid_report", f"{CITIES[city_id]}报告校验失败。{detail} 上一份有效报告不会被空报告覆盖。"
-        return "not_connected", f"{CITIES[city_id]}尚未完成真实数据接入，请运行“更新全部城市数据”或“继续未完成城市”。这不是节气评级中的资料不足。"
+            return "invalid_report", f"{CITIES[city_id]}报告校验失败。{detail} 请核对报告与原始数据。"
+        return "not_connected", f"{CITIES[city_id]}真实数据待接入，由下载负责人安排获取与发布。"
 
-    def load_report(city_id: str) -> dict:
+    def load_entry(city_id: str, tasks: dict | None = None) -> CachedReport:
         known(city_id)
         city_name = "样例城" if city_id == "demo" else CITIES[city_id]
         path = data_dir / "reports" / f"{city_id}.json"
-        if not path.is_file():
-            if expected_report(city_id):
-                fail(404, "report_missing", f"{city_name}报告文件缺失，请恢复 data/reports/{city_id}.json 或运行对应生成脚本。")
-            status, reason = preparation_status(city_id)
-            fail(503, status, reason)
-        try:
-            raw = read_json(path)
-        except FileNotFoundError:
-            fail(404, "report_missing", f"{city_name}报告文件缺失，请恢复 data/reports/{city_id}.json。")
-        except (ValueError, UnicodeError):
-            fail(500, "report_parse_failed", f"{city_name}报告解析失败：文件不是有效的 UTF-8 JSON 或包含非法数值。请恢复原文件或重新计算。")
-        except OSError:
-            fail(500, "report_unreadable", f"{city_name}报告文件无法读取，请检查文件权限；本机服务仍在运行。")
-        try:
-            return validate_report(raw, city_id)
-        except (ValueError, TypeError, KeyError, AttributeError, IndexError, ValidationError):
-            fail(500, "report_schema_mismatch", f"{city_name}报告字段或评级状态与当前版本不兼容，请恢复原报告或重新计算；不会替换成演示数据。")
+        with report_locks[city_id]:
+            for _ in range(3):
+                try:
+                    signature = file_signature(path)
+                    cached = report_cache.get(city_id)
+                    if cached is not None and cached.signature == signature:
+                        return cached
+                    report_cache.pop(city_id, None)
+                    raw = read_json(path)
+                    if file_signature(path) != signature:
+                        continue
+                except FileNotFoundError:
+                    report_cache.pop(city_id, None)
+                    if expected_report(city_id):
+                        fail(404, "report_missing", f"{city_name}报告文件缺失，请恢复 data/reports/{city_id}.json。")
+                    task = (tasks if tasks is not None else task_states()).get(city_id, {})
+                    status, reason = preparation_status(city_id, task)
+                    fail(503, status, reason)
+                except (ValueError, UnicodeError):
+                    report_cache.pop(city_id, None)
+                    fail(500, "report_parse_failed", f"{city_name}报告解析失败：请恢复有效的 UTF-8 JSON 报告。")
+                except OSError:
+                    report_cache.pop(city_id, None)
+                    fail(500, "report_unreadable", f"{city_name}报告文件读取失败，请检查文件权限。")
+                try:
+                    validated = validate_report(raw, city_id)
+                    cached = CachedReport(signature, validated, JSONResponse(validated).body)
+                except (ValueError, TypeError, KeyError, AttributeError, IndexError, ValidationError):
+                    fail(500, "report_schema_mismatch", f"{city_name}报告字段或评级状态与当前版本不兼容，请恢复原报告或重新计算。")
+                report_cache[city_id] = cached
+                return cached
+            fail(503, "preparing", f"{city_name}报告正在更新，请稍后重试。")
+
+    def load_report(city_id: str) -> dict:
+        return load_entry(city_id).data
 
     def connect():
+        nonlocal initialized_db
         db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(db_path, timeout=5)
         conn.row_factory = sqlite3.Row
         try:
             conn.execute("PRAGMA foreign_keys=ON")
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.executescript("""
+            # WAL setup on simultaneous first connections can fail before SQLite's
+            # busy timeout applies. Initialize once under the app's shared lock.
+            with db_init_lock:
+                stat = db_path.stat()
+                identity = (stat.st_dev, stat.st_ino)
+                if initialized_db == identity:
+                    return conn
+                enable_wal(conn)
+                conn.executescript("""
                 CREATE TABLE IF NOT EXISTS tributes (
                     id INTEGER PRIMARY KEY, city_id TEXT NOT NULL, is_demo INTEGER NOT NULL,
                     experience_id TEXT NOT NULL, term_id TEXT NOT NULL,
@@ -152,7 +223,8 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
                 CREATE TABLE IF NOT EXISTS request_keys (
                     idempotency_key TEXT PRIMARY KEY, tribute_id INTEGER NOT NULL REFERENCES tributes(id)
                 );
-            """)
+                """)
+                initialized_db = identity
             return conn
         except Exception:
             conn.close()
@@ -173,22 +245,27 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
     def health():
         return {"ok": True, "instance_id": app.state.instance_id}
 
+    @app.get("/api/v1/data-status")
+    def preparation_observation():
+        return data_status(data_dir)
+
     @app.get("/api/v1/cities")
     def cities():
         entries = []
+        tasks = task_states()
         for city_id, name in CITIES.items():
             try:
-                load_report(city_id)
+                load_entry(city_id, tasks)
                 status, reason = "ready", "已接入 ERA5 真实再分析报告"
             except HTTPException as exc:
                 status, reason = exc.detail["code"], exc.detail["message"]
                 if status in ("report_parse_failed", "report_schema_mismatch", "report_unreadable"):
                     status = "invalid_report"
-            task = task_state(city_id)
-            if status == "ready" and task.get("status") in ("blocked", "failed", "invalid_report", "validation_failed", "quota_blocked", "acquisition_blocked"):
+            task = tasks.get(city_id, {})
+            if status == "ready" and task.get("status") in ("blocked", "failed", "download_failed", "invalid_report", "validation_failed", "quota_blocked", "acquisition_blocked"):
                 reason += "；最近更新未完成，继续使用上一份有效报告。" + str(task.get("last_error") or task.get("reason") or "")[:500]
             entries.append({**get_city(city_id), "data_status": status, "reason": reason,
-                            "update_status": task.get("status"), "last_success_report": task.get("last_success"), "update_reason": task.get("last_error")})
+                            "update_status": task.get("status"), "last_success_report": task.get("last_success"), "update_reason": task.get("last_error") or task.get("reason")})
         try:
             load_report("demo")
             demo_status, demo_reason = "demo", "演示样例，非真实气候结论"
@@ -200,7 +277,7 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
 
     @app.get("/api/v1/cities/{city_id}/report")
     def report(city_id: str):
-        return load_report(city_id)
+        return Response(load_entry(city_id).body, media_type="application/json")
 
     @app.get("/api/v1/methodology/{version}")
     def methodology(version: str):
@@ -210,7 +287,10 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
         if not path.is_file():
             fail(404, "method_missing", "本地方法说明缺失，请恢复 data/methodology/v0.1.json。")
         try:
-            return read_json(path)
+            value = read_json(path)
+            if not isinstance(value, dict) or value.get("version") != version:
+                raise ValueError("method version mismatch")
+            return value
         except (OSError, ValueError):
             fail(500, "invalid_method", "本地方法说明无法读取，请恢复原文件。")
 
@@ -220,6 +300,7 @@ def create_app(data_dir: Path | None = None, db_path: Path | None = None, dist_d
         try:
             conn = connect()
             try:
+                conn.execute("BEGIN")
                 return counts(conn, city_id, report["is_demo"], experience_id)
             finally:
                 conn.close()

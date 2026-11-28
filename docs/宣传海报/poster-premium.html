@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>节气讣告 · 立秋</title>
+<!-- 高级版宣传海报：墨底、纸白字、唯一朱红。数据取自 demo/data/reports/beijing.json（方法 v0.1）。
+     渲染：Chrome 无头 --window-size=1080,1620 --force-device-scale-factor=2 截图。 -->
+<style>
+:root{
+  --ink:#0f0f0d;--paper:#ecebe5;--dim:rgba(236,235,229,.52);--faint:rgba(236,235,229,.28);--hair:rgba(236,235,229,.14);
+  --red:#d8432a;
+  --serif:"Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1620px;overflow:hidden;background:var(--ink)}
+body{color:var(--paper);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.poster{position:relative;width:1080px;height:1620px;padding:92px 96px 0;display:flex;flex-direction:column;
+  background:radial-gradient(900px 760px at 28% 30%,#1d1c19 0%,rgba(15,15,13,0) 70%),var(--ink)}
+.poster::before{content:"";position:absolute;inset:40px;border:1px solid var(--hair);pointer-events:none}
+
+.top{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:22px;border-bottom:1px solid var(--hair)}
+.brand{font:500 19px/1 var(--serif);letter-spacing:.62em}
+.no{font:12px var(--mono);letter-spacing:.24em;color:var(--dim)}
+
+.main{display:grid;grid-template-columns:400px 1fr;gap:20px;margin-top:70px}
+.title{position:relative;height:700px}
+.title h1{writing-mode:vertical-rl;font:200 318px/1 var(--serif);letter-spacing:.06em;color:var(--paper)}
+.seal{position:absolute;right:22px;bottom:28px;display:grid;place-items:center;width:62px;height:118px;background:var(--red);color:#fff;
+  writing-mode:vertical-rl;font:600 30px/1 var(--serif);letter-spacing:.3em;padding-top:.3em;border-radius:3px;box-shadow:0 0 0 3px var(--ink),0 0 0 4px rgba(216,67,42,.5)}
+
+.side{padding-top:10px}
+.city{font:300 54px/1 var(--serif);letter-spacing:.24em}
+.sub{margin-top:16px;font-size:14px;letter-spacing:.12em;color:var(--dim)}
+.facts{margin-top:58px;border-top:1px solid var(--hair)}
+.fact{padding:26px 0 24px;border-bottom:1px solid var(--hair)}
+.fact b{display:flex;align-items:baseline;gap:10px;font:200 84px/1 var(--serif);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fact b small{font:300 26px var(--serif);color:var(--dim);letter-spacing:0}
+.fact p{margin-top:12px;font-size:14px;letter-spacing:.08em;color:var(--dim)}
+.fact p span{margin-left:14px;font-family:var(--mono);font-size:13px;letter-spacing:.04em;color:var(--faint)}
+.fact.red b{color:var(--red)}
+
+.epigraph{margin-top:54px;font:300 30px/1.95 var(--serif);letter-spacing:.08em}
+.epigraph em{font-style:normal;color:var(--dim)}
+
+.ruler{margin-top:58px}
+.ruler-cap{display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.2em;color:var(--faint);margin-bottom:14px}
+.ticks{display:flex;justify-content:space-between;align-items:flex-end;height:110px;border-bottom:1px solid var(--faint)}
+.ticks i{width:1px;background:rgba(236,235,229,.36)}
+.ticks i.hot{width:2px;background:var(--red)}
+.ticks-lab{position:relative;height:20px;margin-top:10px;font:12px var(--serif);letter-spacing:.2em;color:var(--dim)}
+.ticks-lab span{position:absolute;top:0;white-space:nowrap}
+
+.foot{margin-top:auto;padding:30px 0 66px;border-top:1px solid var(--hair);display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.slogan{font:400 44px/1.25 var(--serif);letter-spacing:.06em}
+.slogan i{font-style:normal;color:var(--red)}
+.fine{margin-top:18px;font-size:11px;line-height:1.85;letter-spacing:.04em;color:var(--faint)}
+.cta{flex:none;text-align:right;font-size:13px;letter-spacing:.2em;color:var(--dim);line-height:2}
+.cta strong{display:block;font:400 18px var(--serif);letter-spacing:.3em;color:var(--paper)}
+</style>
+</head>
+<body>
+<main class="poster">
+  <header class="top"><span class="brand">节气讣告</span><span class="no">OBITUARY · Nº 13 / 24</span></header>
+
+  <section class="main">
+    <div class="title"><h1>立秋</h1><span class="seal">已故</span></div>
+    <div class="side">
+      <p class="city">北京</p>
+      <p class="sub">第十三号节气 · 太阳黄经 135°</p>
+      <div class="facts">
+        <div class="fact"><b>+1.60<small>℃</small></b><p>时段平均气温<span>25.01 → 26.60</span></p></div>
+        <div class="fact"><b>−36<small>%</small></b><p>日均降水量<span>6.44 → 4.10 mm</span></p></div>
+        <div class="fact red"><b>38.90<small>/ 100</small></b><p>艺术指数*<span>低于 40 记为已故</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="epigraph">日历上的节气依然准时。<br/><em>我们纪念的，是家乡正在改变的季节模样。</em></p>
+
+  <section class="ruler">
+    <div class="ruler-cap"><span>北京 · 二十四节气艺术指数</span><span>1961—1990 ／ 1996—2025</span></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="ticks-lab" id="lab"></div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <p class="slogan">查查你家乡，<br/>死了几个节气<i>。</i></p>
+      <p class="fine">“已故”为依据历史气候差异生成的艺术评级，不代表节气在天文学上消失。<br/>* 对参数敏感：已故阈值下调 5 分时改判为病危。数据：Open-Meteo / Copernicus C3S / ECMWF ERA5。</p>
+    </div>
+    <p class="cta"><strong>家乡旧候纪念馆</strong>34 城 · 本机离线可读</p>
+  </footer>
+</main>
+<script>
+// 北京 24 节气艺术指数（beijing.json，order 1—24）
+const S=[70.55,62.22,71.06,56.53,66.04,76.11,78.83,69.66,64.80,68.44,57.72,51.01,38.90,50.70,53.41,60.27,68.62,75.48,71.53,93.23,87.62,67.71,71.27,67.03];
+const ticks=document.getElementById('ticks'),lab=document.getElementById('lab');
+S.forEach((v,i)=>{const t=document.createElement('i');t.style.height=(v*1.15)+'px';if(i===12)t.className='hot';ticks.appendChild(t)});
+const put=(txt,i,red)=>{const s=document.createElement('span');s.textContent=txt;const pct=i/23*100;
+  s.style.left=pct+'%';s.style.transform=i===0?'none':i===23?'translateX(-100%)':'translateX(-50%)';if(red)s.style.color='var(--red)';lab.appendChild(s)};
+put('立春',0);put('立秋',12,true);put('大寒',23);
+</script>
+</body>
+</html>

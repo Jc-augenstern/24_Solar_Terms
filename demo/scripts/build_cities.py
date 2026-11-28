@@ -175,6 +175,7 @@ class Budget:
         self.save()
 
     def save(self):
+        self.data["limits"] = dict(zip(("minute", "hour", "day", "month"), (limit for _, limit in self.limits)))
         self.data["updated_at"] = now()
         write_json(self.path, self.data)
 
@@ -594,6 +595,8 @@ def main(argv=None):
     parser.add_argument("--day-budget", type=float, default=9000)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data", help="仅用于独立测试或迁移；正常使用默认目录")
     args = parser.parse_args(argv)
+    if not (args.city or args.all or args.resume or args.check):
+        parser.error("请选择 --city、--all、--resume 或 --check 指定数据任务")
     if args.offline and args.refresh:
         parser.error("--offline与--refresh互斥")
     if not (0 < args.minute_budget < 600 and 0 < args.hour_budget < 5000 and 0 < args.day_budget < 10000):

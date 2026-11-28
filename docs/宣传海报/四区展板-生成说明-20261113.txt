@@ -1,0 +1,84 @@
+节气讣告 · 四区展板
+日期 2026-11-13
+生成方式 内置 ImageGen，原创生成并校对修改
+画幅 竖版 2:3，PNG，1024×1536
+分区 主视觉与概念 / 前端界面与系统 / 北京立秋数据 / 纪念体验
+数据快照 18/34 城。北京立秋 38.90，气温 25.01→26.60℃，变化 +1.60℃；日均降水 6.44→4.10 mm/日，变化 −2.34 mm/日。
+界面缩略图采用生成式重绘。版面主数据以当前报告为依据。
+
+参考研究
+1. 上海工程技术大学，2022 第六届米兰设计周高校作品展国赛一等奖《Ecology》，作者石珂、党梦萱，指导老师李芃。借鉴核心图形与文字共同表达生态命题的方法。
+2. 同校同届国赛一等奖《GO上海》UI设计，作者吴依伦，指导老师谭颖。借鉴界面组群、功能层级及系统展示的方法。
+来源 https://jswm.sues.edu.cn/86/07/c12577a230919/page.htm
+参考作品图片用于研究，成稿输入为本项目原有海报及前端截图。
+
+初始提示词
+Use case: ads-marketing / exhibition infographic.
+Create ONE finished, exceptionally art-directed Chinese interaction-design exhibition poster for the real project “节气讣告——家乡旧候纪念馆”. This is an original poster presenting an existing working website, with clear spatial zones. Large portrait sheet, 2:3 aspect ratio, target 2400×3600 pixels or the highest legible resolution available. Flat full-bleed print-ready artwork filling the image, not a photograph of a poster on a wall.
+
+Reference inputs are all OUR OWN project assets, not third-party artworks.
+Image 1 (original project promotional poster) supplies the actual paper-white, ink-black, vermilion, teal, amber identity and Song-style Chinese typography. The old 7-city count in it must be replaced by the verified 18-city snapshot.
+Image 2 (actual Beijing roster interface screenshot) supplies authentic desktop interface composition: sparse left city navigation, large Beijing title, season ruler, 24 soft grey archive cards, one black Liqiu card.
+Image 3 (actual annual evidence and tribute interface screenshot) supplies authentic charts and the candle/flower interactions.
+Use faithful portions of these interfaces as small polished inset screens. Preserve the actual identity and content. Do not redraw into an unrelated generic dashboard.
+
+Art direction: jury-quality university interaction-design exhibition board, rigorous contemporary editorial grid, exceptional Chinese typographic hierarchy, restrained Swiss-style composition with culturally specific Songti type and archival memorial atmosphere. Borrow only general principles of strong concept imagery and systematic interface presentation. Original visual metaphor and layout. Quiet, serious, poetic. Airy warm uncoated paper #fafaf8, ink #141413, vermilion #d8432a; tiny teal #2c7a8a and amber #d9962a as data/status codes. Precise hairline rules, generous margins, deliberate visual rhythm. No ornamental flowers, no generic landscape watercolor, no clipart, no gradients, no glowing neon, no fake award badges, no event or university logos. No fake QR code. Typography should be clean, well-spaced, print-legible simplified Chinese.
+
+Layout as FOUR connected editorial zones, separated by small section numbers and hairlines, with a clear vertical reading journey. Do NOT make four identical cards or a plain stacked report. Allow a dramatic cropped central metaphor and mixed column widths.
+
+ZONE 01 / top 36 percent / IDEA AND IDENTITY:
+Small masthead “地方气候档案 / 1961—2025”, project title “节气讣告” in very large, beautiful Songti. Subtitle “家乡旧候纪念馆”.
+Dominant large conceptual visual: a long precision ruler of twenty-four tall archival paper slats, seen as a sculptural print-like arrangement across the sheet, some slats progressively shorter. One vermilion shortened slat interrupts a field of ivory and ink. The silhouette evokes an archive, a calendar and a nearly extinguished candle at the same time. Very subtle paper grain. This metaphor is the emotional focus.
+Strong large headline, exact text on two lines:
+“查查你家乡，”
+“死了几个节气。”
+Smaller line, exact “日历上的节气依然准时。我们纪念的，是家乡正在改变的季节模样。”
+Give title and metaphor enough white space, asymmetrical confident composition.
+
+ZONE 02 / next 28 percent / SYSTEM AND INTERFACES:
+Section label “02 / 把气候变成可阅读的档案”.
+A polished composition of our actual website interface, with one large desktop roster view and two smaller evidence/detail insets, meticulously aligned. These screens should feel like the real supplied website, white sparse layout, Songti terms, thin rules, grey archive cards, the one ink-black Liqiu card, muted teal and amber status tags. No laptop/phone stock-photo mockups and no unnecessary perspective distortion.
+Brief small caption “选择家乡 → 阅读档案 → 查看年度曲线”.
+Place a compact data spine beside the screens with exact large figures and labels:
+“24 / 节气档案”
+“34 / 城市入口”
+“65 / 年逐年证据”
+“18/34 / 真实报告已校验”
+Under the last statistic print small “数据快照 2026.11.13”.
+These are interface dimensions and current coverage, not nationwide scientific counts.
+
+ZONE 03 / next 22 percent / EVIDENCE, THE BEIJING LIQIU CASE:
+Section label “03 / 一场变化，留在数字里”.
+A striking ink-black rectangular archival panel anchored on the left, large white “北京·立秋”, red label “已故*”, large vermilion “38.90” labelled “旧候相似指数”.
+On the right, precise spacious paired-data typography:
+“时段平均气温”
+“25.01 → 26.60 ℃”
+“+1.60 ℃”
+“日均降水量”
+“6.44 → 4.10 mm/日”
+“−2.34 mm/日”
+Print comparison-period line “1961—1990 / 1996—2025”.
+Include a small horizontal three-status key “健在 9 / 病危 14 / 已故 1” with teal / amber / vermilion dots, clearly labelled “北京 · 24节气”.
+Small note “* 立秋评级对参数扰动敏感”.
+Keep all numbers exact; do not introduce invented data.
+
+ZONE 04 / bottom 14 percent / EXPERIENCE AND MEANING:
+Section label “04 / 为这一候，继续守候”.
+A small black pill button reading “查我的家乡 ↗”, surrounded by ample paper white. A tiny restrained candle and flower glyph connect to the line “点灯 · 献花 · 导出纪念海报”.
+Conclude with the precise sentence “以历史气候差异生成艺术评级，让个人记忆与逐年证据相遇。”
+Tiny footer attribution “Open-Meteo / Copernicus C3S / ECMWF ERA5 · 方法 v0.1”.
+Footer microbrand “SOLAR TERMS / HOMETOWN CLIMATE ARCHIVE”.
+Do not add new paragraphs or fake author names.
+
+The final image must look like one cohesive beautifully typeset exhibition poster. Perfect alignment, precise hierarchy, editorial restraint, integrated visual metaphor, highly readable Chinese, and convincing interface detail.
+
+校对修改提示词
+Edit this finished original project exhibition poster with only two factual corrections, preserving its exact overall layout, typography, paper texture, cream/ink/vermilion color system, data blocks, interface positions, captions, footer, and all other content. The image is the edit target, not a moodboard.
+
+1. The sculptural row of labelled seasonal archive slats beneath the headline is missing 大暑. Rebuild ONLY that row as exactly TWENTY-FOUR separate ivory book/slat forms, from left to right with this exact sequence:
+立春, 雨水, 惊蛰, 春分, 清明, 谷雨, 立夏, 小满, 芒种, 夏至, 小暑, 大暑, 立秋, 处暑, 白露, 秋分, 寒露, 霜降, 立冬, 小雪, 大雪, 冬至, 小寒, 大寒.
+Make all 24 labels readable. The thirteenth slat 立秋 must remain the single very short red-edged one. Include the twelfth slat 大暑 between 小暑 and 立秋. Redistribute row widths very slightly inside the existing bounds to accommodate this. Preserve the sculptural stepped profile and small teal/amber top edges on other slats, the strong missing-season metaphor, the baseline and shadows. Do not drop or duplicate any other term.
+
+2. In the small desktop interface inset in the middle, the tiny left-sidebar progress counter currently says 15 / 34. Change it to 18 / 34, consistent with the large 18/34 spine and the 2026.11.13 snapshot date. Change just those two digits.
+
+All numbers in the Beijing case must remain exact: 38.90, 25.01 → 26.60 ℃, +1.60 ℃, 6.44 → 4.10 mm/日, −2.34 mm/日, 健在9, 病危14, 已故1. All other poster text and design remain as they are. Clean Chinese type. Render the finished full poster at a high native resolution, ideally 2048×3072 portrait, with crisp typography and no extra border.
