@@ -41,3 +41,5 @@ __pycache__/
 /demo/qa/*.png
 /demo/qa/*.txt
 /demo/frontend/qa/*/
+# Single-file share builds embed every report (several MB); regenerate with npm run build:share
+/demo/share/

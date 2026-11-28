@@ -1,4 +1,6 @@
 import { parseReport } from './report';
+import snapshot from './shareSnapshot';
+import { shareRequest } from './shareApi';
 
 export class ApiError extends Error {
   code:string;
@@ -15,6 +17,7 @@ async function serviceIsRunning():Promise<boolean> {
 }
 
 export async function api<T>(path:string, options:RequestInit={},labelOverride?:string):Promise<T> {
+  if(snapshot)return shareRequest<T>(path,options);
   const label=labelOverride||requestLabel(path);
   const controller=new AbortController(),timer=window.setTimeout(()=>controller.abort(),15000);
   const cancel=()=>controller.abort(options.signal?.reason);
@@ -59,14 +62,16 @@ export async function getReport(cityId:string,cityName=cityId,signal?:AbortSigna
   catch(e){throw new ApiError('report_schema_mismatch',`${cityName}报告字段不兼容：${e instanceof Error?e.message:'报告结构无效'}。请恢复当前版本报告；不会改用样例数据。`)}
 }
 const STORAGE_KEY='jieqi-memorial-experience-v1';
+/** randomUUID needs a secure context; a page opened from disk may not count as one. */
+const uuid=()=>typeof crypto.randomUUID==='function'?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=crypto.getRandomValues(new Uint8Array(1))[0]&15;return (c==='x'?r:(r&3)|8).toString(16)});
 export function experience():string {
   const old=localStorage.getItem(STORAGE_KEY);
   if(old) return old;
-  const id=crypto.randomUUID();localStorage.setItem(STORAGE_KEY,id);return id;
+  const id=uuid();localStorage.setItem(STORAGE_KEY,id);return id;
 }
-export function newExperience():string {const id=crypto.randomUUID();localStorage.setItem(STORAGE_KEY,id);return id}
+export function newExperience():string {const id=uuid();localStorage.setItem(STORAGE_KEY,id);return id}
 export function requestKey(id:string,city:string,term:string,action:string):string {
   const key=`jieqi-request:${id}:${city}:${term}:${action}`;
   const old=localStorage.getItem(key);if(old)return old;
-  const value=crypto.randomUUID();localStorage.setItem(key,value);return value;
+  const value=uuid();localStorage.setItem(key,value);return value;
 }

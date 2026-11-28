@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<title>节气讣告 宣传海报</title>
+<!-- 宣传海报：沿用 demo/frontend/src/style.css 的白纸与墨视觉。数据取自北京真实稳定报告（demo/data/reports/beijing.json，方法 v0.1）。
+     渲染：Chrome 无头模式 --window-size=1080,1620 截图，见同目录 README。 -->
+<style>
+:root{
+  --bg:#fafaf8;--surface:#f1f1ee;--line:#e6e6e1;--line-strong:#d3d3cd;
+  --ink:#141413;--ink-2:#3b3b38;--muted:#86867f;--faint:#b7b7b0;
+  --alive:#2c7a8a;--critical:#d9962a;--departed:#d8432a;--na:#a9a9a2;
+  --serif:"Songti SC","STSong","SimSun","Noto Serif SC",serif;
+  --sans:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --mono:"Cascadia Mono","SF Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1620px;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.poster{position:relative;width:1080px;height:1620px;padding:56px 72px 0;display:flex;flex-direction:column}
+
+/* 顶栏 */
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--ink);color:#fff;font:26px/1 var(--serif)}
+.brand-name{font-size:20px;font-weight:600;letter-spacing:.12em;line-height:1.2}
+.brand-name small{display:block;margin-top:4px;font-size:13px;font-weight:400;letter-spacing:.06em;color:var(--muted)}
+.local{font:13px var(--mono);color:var(--muted);letter-spacing:.04em}
+.local i{display:inline-block;width:8px;height:8px;margin-right:10px;border-radius:50%;background:var(--alive);box-shadow:0 0 0 4px #e2eef0;vertical-align:1px}
+
+/* 标题 */
+.eyebrow{display:flex;gap:20px;margin-top:52px;font:14px var(--mono);letter-spacing:.16em;color:var(--muted)}
+.eyebrow span+span::before{content:"/";margin-right:20px;color:var(--faint)}
+h1{margin-top:20px;font:400 118px/1.14 var(--serif);letter-spacing:.02em}
+h1 i{font-style:normal;color:var(--departed)}
+.lead{display:flex;justify-content:space-between;align-items:flex-end;margin-top:26px}
+.lead p{font-size:24px;line-height:1.8;color:var(--ink-2)}
+.cta{display:inline-flex;align-items:center;gap:18px;height:62px;padding:0 8px 0 28px;border-radius:99px;background:var(--ink);color:#fff;font-size:21px;white-space:nowrap}
+.cta b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);font-weight:400;font-size:20px}
+
+/* 刻度尺 */
+.ruler-wrap{margin-top:44px}
+.ruler-caption{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--muted);letter-spacing:.04em;margin-bottom:8px}
+.ruler{position:relative;display:grid;grid-template-columns:repeat(72,1fr);align-items:end;height:196px;padding-top:56px;border-bottom:2px solid var(--ink)}
+.tick{justify-self:center;width:1px;height:var(--h);background:var(--faint)}
+.tick.major{width:4px;border-radius:2px 2px 0 0}
+.s-alive{background:var(--alive)}.s-critical{background:var(--critical)}.s-departed{background:var(--departed)}
+.pin{position:absolute;top:0;transform:translateX(-50%);padding:6px 14px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--ink);transform:translateX(-50%) rotate(45deg)}
+.labels{display:grid;grid-template-columns:repeat(72,1fr);margin-top:12px;font-size:15px;color:var(--muted)}
+.labels span{justify-self:center;white-space:nowrap}
+.labels span.hot{color:var(--departed);font-weight:600}
+.legend{display:flex;gap:26px;margin-top:18px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%}
+
+/* 主卡片 */
+.feature{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-top:34px}
+.card{position:relative;border-radius:26px;padding:24px 28px}
+.card-dark{background:var(--ink);color:#fff}
+.card-top{display:flex;justify-content:space-between;align-items:center;font:13px var(--mono);color:rgba(255,255,255,.58);letter-spacing:.06em}
+.status{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 14px;border-radius:99px;background:var(--departed);color:#fff;font:15px var(--sans);letter-spacing:.14em}
+.status i{width:7px;height:7px;border-radius:50%;background:#fff}
+.term{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 14px}
+.term h2{font:400 84px/1 var(--serif);letter-spacing:.1em}
+.term strong{font-size:58px;font-weight:300;line-height:1;color:var(--departed);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.term strong small{display:block;margin-top:8px;text-align:right;font-size:13px;letter-spacing:.04em;color:rgba(255,255,255,.58)}
+.track{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.16)}
+.track b{position:absolute;left:0;top:0;bottom:0;width:38.9%;border-radius:inherit;background:var(--departed)}
+.track em{position:absolute;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.4)}
+.scale{position:relative;height:18px;margin-top:8px;font-size:12px;color:rgba(255,255,255,.5)}
+.scale span{position:absolute;top:0;transform:translateX(-50%)}.scale span:first-child{transform:none}.scale span:last-child{transform:translateX(-100%)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.metric{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.07)}
+.metric small{display:block;font-size:12px;color:rgba(255,255,255,.58)}
+.metric p{margin-top:6px;font-size:17px;font-variant-numeric:tabular-nums}
+.metric p b{font-weight:400;font-size:26px;color:#ffb3a5}
+
+.card-light{background:var(--surface);display:flex;flex-direction:column}
+.card-light .card-top{color:var(--muted)}
+.card-light h3{margin:16px 0 4px;font:400 40px/1.2 var(--serif);letter-spacing:.06em}
+.card-light .sub{font-size:14px;color:var(--muted)}
+.tally{margin-top:auto}
+.row{display:grid;grid-template-columns:70px 1fr 40px;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line-strong);font-size:16px}
+.row .bar{height:8px;border-radius:99px;background:rgba(20,20,19,.07);overflow:hidden}
+.row .bar b{display:block;height:100%;border-radius:inherit}
+.row strong{text-align:right;font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.row span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:var(--c);vertical-align:1px}
+
+/* 数字 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px;border-top:1px solid var(--line)}
+.stat{padding:16px 0 18px}
+.stat+.stat{padding-left:24px;border-left:1px solid var(--line)}
+.stat dt{font:13px var(--mono);letter-spacing:.06em;color:var(--muted)}
+.stat dd{margin-top:6px;font-size:46px;line-height:1;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat.accent dt::before{content:"";display:inline-block;width:7px;height:7px;margin-right:9px;border-radius:50%;background:var(--alive);vertical-align:1px}
+
+/* 页脚 */
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:30px;padding:18px 0 28px;border-top:1px solid var(--line);font-size:13px;line-height:1.75;color:var(--muted)}
+.foot p+p{margin-top:2px}
+.foot .seal{flex:none;display:grid;place-items:center;width:78px;height:78px;border:2px solid var(--departed);border-radius:10px;color:var(--departed);font:400 22px/1.15 var(--serif);text-align:center;letter-spacing:.08em;transform:rotate(-6deg)}
+</style>
+</head>
+<body>
+<main class="poster">
+  <header class="top">
+    <div class="brand"><span class="brand-mark">讣</span><span class="brand-name">节气讣告<small>家乡旧候纪念馆</small></span></div>
+    <span class="local"><i></i>本机运行 · 离线可读</span>
+  </header>
+
+  <p class="eyebrow"><span>二十四节气</span><span>地方气候档案</span><span>1961—2025</span></p>
+  <h1>查查你家乡，<br/>死了几个节气<i>。</i></h1>
+  <div class="lead">
+    <p>日历上的节气依然准时。<br/>我们纪念的，是家乡正在改变的季节模样。</p>
+    <span class="cta">查我的家乡<b>↗</b></span>
+  </div>
+
+  <section class="ruler-wrap">
+    <div class="ruler-caption"><span>七十二候 · 刻度 ｜ 北京 · 24节气艺术指数</span><span>刻度越短，旧候离得越远</span></div>
+    <div class="ruler" id="ruler"></div>
+    <div class="labels" id="labels"></div>
+    <div class="legend">
+      <span><i style="background:var(--alive)"></i>健在 ≥70</span>
+      <span><i style="background:var(--critical)"></i>病危 40—70</span>
+      <span><i style="background:var(--departed)"></i>已故 &lt;40</span>
+    </div>
+  </section>
+
+  <section class="feature">
+    <article class="card card-dark">
+      <div class="card-top"><span>北京 · 第13号节气 · 秋</span><span class="status"><i></i>已故*</span></div>
+      <div class="term"><h2>立秋</h2><strong>38.90<small>艺术指数 / 100</small></strong></div>
+      <div class="track"><b></b><em style="left:40%"></em><em style="left:70%"></em></div>
+      <div class="scale"><span style="left:0">0</span><span style="left:40%">40</span><span style="left:70%">70</span><span style="left:100%">100</span></div>
+      <div class="metrics">
+        <div class="metric"><small>时段平均气温</small><p>25.01 → 26.60℃　<b>+1.60</b></p></div>
+        <div class="metric"><small>日均降水量</small><p>6.44 → 4.10 mm　<b>−2.34</b></p></div>
+      </div>
+    </article>
+    <article class="card card-light">
+      <div class="card-top"><span>城市讣告 · 北京</span><span>ERA5</span></div>
+      <h3>24 份节气档案</h3>
+      <p class="sub">1961—1990 对比 1996—2025</p>
+      <div class="tally">
+        <div class="row" style="--c:var(--alive)"><span style="color:var(--ink)">健在</span><div class="bar"><b style="width:37.5%;background:var(--alive)"></b></div><strong style="color:var(--ink)">9</strong></div>
+        <div class="row" style="--c:var(--critical)"><span style="color:var(--ink)">病危</span><div class="bar"><b style="width:58.3%;background:var(--critical)"></b></div><strong style="color:var(--ink)">14</strong></div>
+        <div class="row" style="--c:var(--departed)"><span style="color:var(--ink)">已故</span><div class="bar"><b style="width:4.2%;background:var(--departed)"></b></div><strong style="color:var(--departed)">1</strong></div>
+      </div>
+    </article>
+  </section>
+
+  <dl class="stats">
+    <div class="stat"><dt>节气档案</dt><dd>24</dd></div>
+    <div class="stat"><dt>城市入口</dt><dd>34</dd></div>
+    <div class="stat accent"><dt>真实报告已校验</dt><dd>7</dd></div>
+    <div class="stat"><dt>年逐年证据</dt><dd>65</dd></div>
+  </dl>
+
+  <footer class="foot">
+    <div>
+      <p>本作品以历史气候差异生成艺术评级；“已故”不代表节气在天文学上消失。</p>
+      <p>* 对参数敏感：已故阈值下调 5 分时改判为病危。艺术指数 v0.1 · 北京时间日窗口 · 权重 0.60 / 0.25 / 0.15</p>
+      <p>数据：Open-Meteo / Copernicus C3S / ECMWF ERA5 再分析 · 北京代表点</p>
+    </div>
+    <span class="seal">旧候<br/>纪念</span>
+  </footer>
+</main>
+<script>
+// 北京 24 节气艺术指数（beijing.json，按 order 1—24）
+const T=[["立春","alive",70.55],["雨水","critical",62.22],["惊蛰","alive",71.06],["春分","critical",56.53],["清明","critical",66.04],["谷雨","alive",76.11],["立夏","alive",78.83],["小满","critical",69.66],["芒种","critical",64.80],["夏至","critical",68.44],["小暑","critical",57.72],["大暑","critical",51.01],["立秋","departed",38.90],["处暑","critical",50.70],["白露","critical",53.41],["秋分","critical",60.27],["寒露","critical",68.62],["霜降","alive",75.48],["立冬","alive",71.53],["小雪","alive",93.23],["大雪","alive",87.62],["冬至","critical",67.71],["小寒","alive",71.27],["大寒","critical",67.03]];
+const ruler=document.getElementById('ruler'),labels=document.getElementById('labels');
+const showLabel=new Set([0,3,6,9,12,15,18,21]);
+for(let i=0;i<72;i++){
+  const t=document.createElement('i'),l=document.createElement('span');
+  if(i%3===0){const [name,s,score]=T[i/3];t.className='tick major s-'+s;t.style.setProperty('--h',(score*1.5)+'px');
+    if(showLabel.has(i/3)){l.textContent=name;if(s==='departed')l.className='hot'}}
+  else{t.className='tick';t.style.setProperty('--h',(18+((i*37)%5)*4)+'px')}
+  ruler.appendChild(t);labels.appendChild(l);
+}
+const pin=document.createElement('span');pin.className='pin';pin.textContent='立秋 · 已故';
+pin.style.left=`calc(${(36+.5)/72*100}%)`;ruler.appendChild(pin);
+</script>
+</body>
+</html>
